@@ -1,0 +1,13 @@
+{
+  "astra_target_percent": 99,
+  "astra_seconds": 420,
+  "method_share": 55,
+  "design_share": 25,
+  "review_share": 10,
+  "jury_share": 10,
+  "batch_seconds": 300,
+  "standby_per_track": 1,
+  "refill_empty_seconds": 1800,
+  "refill_low_seconds": 7200,
+  "critique_24h": 8
+}

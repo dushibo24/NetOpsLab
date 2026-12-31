@@ -1,0 +1,22 @@
+# Local-only data, runtime state and machine bindings
+/.secrets/
+/var/
+.env*
+*.local.json
+*.private.*
+*.key
+*.pem
+
+# Generated outputs and caches
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.log
+*.jsonl
+*.sock
+*.pcap*
+*.ckpt
+*.pt
+*.npz

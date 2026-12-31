@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "defaults": {"codex": "gpt-6.3-astra:high", "claude": "flash"},
+  "roles": {},
+  "lanes": {
+    "gateway": {},
+    "scale": {},
+    "llm": {},
+    "ml": {},
+    "pure": {}
+  }
+}

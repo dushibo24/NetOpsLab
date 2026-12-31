@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>研究进展 · NetOps Lab</title>
+<style>
+:root{--ink:#142746;--sub:#526682;--muted:#647792;--line:#dfe6ee;--green:#087f71;--navy:#183862;--blue:#346adc;--amber:#b4610e;--bg:#f4f7fb}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding:80px}body{margin:0;background:var(--bg);font:14px/1.65 system-ui,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}button,input,select{font:inherit;color:inherit}button,a,select{cursor:pointer}button,a{text-decoration:none;background:none;border:0;padding:0}a{color:inherit}button:hover,a:hover{color:var(--blue)}:focus-visible{outline:3px solid #569bff;outline-offset:2px}h1,h2,h3,p{margin:0}h1{font-size:28px;letter-spacing:-.7px}h2{font-size:17px;letter-spacing:.1px}h3{font-size:14px}small,.small{font-size:12px;color:var(--muted)}.row,nav,.brand,.line,.tools,.head,.labels,.legend,.tab,.stamp{display:flex;align-items:center;gap:12px}.line,.head,.stamp{justify-content:space-between}.wrap{width:min(1410px,94%);margin:auto}.top{background:white;border-bottom:1px solid var(--line);position:sticky;z-index:4;top:0}.top .wrap{height:65px}nav{gap:26px;margin-left:26px;color:var(--sub);font-weight:550}nav a:hover{color:#126c68}.brand{font-weight:760;letter-spacing:-.55px;font-size:19px;gap:9px}.brand svg{display:block}.brand span{font-weight:500;color:var(--muted)}.stamp{gap:8px;font-size:12px;color:var(--sub)}.pill,.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:3px 9px;border-radius:6px;font-weight:600;white-space:nowrap;background:#edf2fa;color:#526786}.pill{border-radius:30px}.good,.running{color:#05736a;background:#e4f7f1}.pill:before,.dot{content:"";display:inline-block;background:currentColor;width:7px;height:7px;border-radius:50%;flex-shrink:0}.warn,.review,.reconsider,.legacy_review{background:#fff3e1;color:#a05709}.bad,.blocked,.expired{background:#ffedea;color:#b94031}.blue,.execute,.technical,.impact,.trial,.preflight{background:#e9efff;color:#355ac4}.ready{background:#f1eafe;color:#7246b5}.btn,input,select{background:#fff;border:1px solid #dbe3ef;border-radius:8px;padding:7px 12px;font-size:13px;min-height:36px}.btn:hover{border-color:#9fb3d2}.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:550}.intro{margin:24px 0 20px}.intro p{color:var(--sub);margin-top:3px;font-size:13px}
+.panel{background:white;border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 4px #14274603;overflow:hidden}.stats{display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:18px}.metric{text-align:left;padding:17px 23px;position:relative;color:var(--sub);min-width:0}.metric+.metric:before{content:'';height:60%;background:var(--line);width:1px;position:absolute;left:0;top:20%}.metric:hover{background:#f9fbff}.metric b{font-size:31px;line-height:1.3;display:block;letter-spacing:-1px;color:var(--ink);margin:4px 0}.metric small{display:block}.metric .dot{margin-right:7px}.metric svg{position:absolute;right:20px;top:20px;color:#90a3be}.grid{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(340px,1fr);gap:18px}.left{display:flex;flex-direction:column;gap:18px;min-width:0}.head{padding:18px 21px 14px;flex-wrap:wrap}.legend{font-size:12px;color:var(--sub);gap:14px;flex-wrap:wrap}.legend i{border-radius:3px;width:9px;height:9px;display:inline-block;margin-right:5px}.seg{background:#edf2f8;border-radius:7px;padding:3px;display:flex;gap:2px}.seg button{font-size:12px;padding:3px 9px;border-radius:5px;color:var(--sub);white-space:nowrap}.seg .sel{background:white;color:var(--ink);font-weight:650;box-shadow:0 1px 3px #162e5220}.lane{display:grid;grid-template-columns:minmax(155px,1fr) minmax(120px,1.5fr) 125px 14px;align-items:center;gap:16px;width:100%;padding:13px 21px;border-top:1px solid #edf1f6;text-align:left}.lane:hover,.article:hover,.proj:hover,.issue:hover{background:#f7faff}.lane small{display:block}.lane .title{font-weight:660;font-size:15px}.lane .status{text-align:right}.axis{padding-top:0;padding-bottom:8px;font-size:11px;color:var(--muted);border:0}.axis:hover{background:white}.times{display:flex;justify-content:space-between;position:relative;gap:0}.times span{white-space:nowrap}.bar{display:flex;position:relative;background:#eaf0f7;height:17px;border-radius:5px;overflow:hidden}.bar i{position:absolute;top:0;bottom:0;border-right:1px solid #ffffff90}.bar:after{content:'';inset:0;position:absolute;pointer-events:none;background:repeating-linear-gradient(to right,transparent 0,transparent calc(25% - 1px),#ffffff95 calc(25% - 1px),#ffffff95 25%)}.arrow{font-size:20px;color:#879bb6}.foot{padding:12px 21px;font-size:12px;color:var(--muted);border-top:1px solid var(--line)}.issuegrid{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #edf1f6}.issue{padding:14px 20px;text-align:left;display:block;min-width:0}.issue+.issue{border-left:1px solid #edf1f6}.issue b{display:block;font-size:18px;margin:4px 0;letter-spacing:-.4px}.issue small{line-height:1.5;display:block}.issue span{color:var(--sub);font-size:13px}.resources{padding:13px 21px;border-top:1px solid #edf1f6;display:grid;grid-template-columns:1fr 1fr;gap:22px;font-size:12px;color:var(--sub)}.meter{height:5px;border-radius:4px;background:#ebeff5;overflow:hidden;margin:6px 0}.meter i{display:block;height:100%;background:#5482de;border-radius:4px}.feed{display:flex;flex-direction:column;min-height:0}.articles{flex:1 1 0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#cdd8e8 transparent}.article{display:block;width:100%;text-align:left;padding:16px 20px;border-top:1px solid #edf1f6;overflow-wrap:anywhere}.article h3{font-size:15px;margin:9px 0 4px}.article p{font-size:13px;color:#384f6e;line-height:1.72}.article .limit{margin-top:4px;color:#876034}.article .stamp{font-size:12px;gap:4px}.article .row{gap:8px}.unread{color:#366cdf}.plain{color:#3261b9;font-size:12px}.list{margin:18px 0}.filters{padding:0 21px 14px;display:flex;gap:9px;flex-wrap:wrap}input{flex:1;min-width:130px}.table{overflow:auto}.proj{display:grid;grid-template-columns:minmax(145px,1.12fr) minmax(240px,2.3fr) 105px minmax(140px,1.25fr) 95px 16px;align-items:center;padding:13px 21px;gap:16px;border-top:1px solid #eaf0f7;text-align:left;width:100%;font-size:13px}.proj b{font-size:14px;font-weight:600}.proj .chip{justify-self:start}.proj small{display:block}.thead,.thead:hover{font-size:12px;background:#f8fafd;color:var(--muted);padding-top:9px;padding-bottom:9px}.clip{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}.empty{padding:36px 22px;text-align:center;color:var(--muted)}.quiet{color:var(--amber)}footer{text-align:center;color:var(--muted);padding:4px 12px 28px;font-size:12px}dialog{margin:0 0 0 auto;width:min(655px,100%);height:100dvh;max-height:100dvh;max-width:100%;border:none;padding:0;color:var(--ink);background:white;box-shadow:-12px 0 50px #172c5012}dialog::backdrop{background:#0b214657;backdrop-filter:blur(2px)}body:has(dialog[open]){overflow:hidden}.dialoghead{padding:17px 24px;position:sticky;top:0;background:white;z-index:1;border-bottom:1px solid var(--line)}#detail{padding:22px 26px 48px;overflow-wrap:anywhere}#detail h2{font-size:22px;margin-bottom:7px}#detail p,details{font-size:14px;color:#38506f;line-height:1.85}#detail section{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}#detail h3{font-size:15px;margin-bottom:7px}#detail .callout{padding:14px 16px;background:#f3f7ff;border-radius:10px;margin:14px 0}#detail .alert{background:#fff6ea}summary{font-weight:600;cursor:pointer;color:var(--ink);padding:8px 0}details p{margin-bottom:9px}.alertbar{padding:10px 14px;border-radius:8px;margin-bottom:14px}.scroll{overflow:auto}.hide,[hidden]{display:none!important}
+@media(max-width:1100px){.grid{grid-template-columns:minmax(0,1.72fr) minmax(314px,1fr)}.lane{grid-template-columns:145px 1fr 102px 10px;gap:10px;padding-left:15px;padding-right:15px}.metric{padding:15px}.issue{padding:12px}.article{padding:13px 15px}.head{padding:15px}.metric svg{display:none}.axis .times span:nth-child(even){display:none}nav{gap:14px;margin-left:10px}.top .stamp small{display:none}.proj{gap:10px;grid-template-columns:1fr 2fr 90px 1fr 82px 12px}}
+@media(max-width:900px){.grid{display:flex;flex-direction:column}.articles{max-height:510px;flex:auto}.lane{grid-template-columns:1fr 1.35fr 110px 10px}.axis .times span:nth-child(even){display:block}.stats{grid-template-columns:repeat(2,1fr)}.metric:nth-child(odd):before{display:none}.metric:nth-child(n+3){border-top:1px solid var(--line)}nav{display:none}.article{padding:14px 19px}.proj{grid-template-columns:1fr 2fr 95px 15px}.proj>*:nth-child(4),.proj>*:nth-child(5){display:none}}
+@media(max-width:580px){.wrap{width:94%}.brand{font-size:16px}.top .wrap{height:55px}.stamp{gap:5px}.brand svg{width:28px}.intro{align-items:start;margin:15px 0;gap:8px}.intro h1{font-size:24px}.intro .tools{gap:6px}.intro p{font-size:11px}.btn{padding:6px 9px;font-size:12px}.metric{padding:12px}.metric b{font-size:25px}.metric small{font-size:11px}.head{gap:8px;padding:14px}.lane{grid-template-columns:1fr auto 10px;gap:7px 12px;padding:11px 14px}.lane .bar{grid-row:2;grid-column:1/4;height:8px}.axis{display:none}.lane .status small{font-size:11px}.legend{gap:8px}.issuegrid{grid-template-columns:1fr}.issue{display:grid;grid-template-columns:1fr auto;gap:3px}.issue small{grid-column:1/3}.issue b{font-size:14px;margin:0}.issue+.issue{border-top:1px solid #edf1f6;border-left:none}.resources{grid-template-columns:1fr;gap:10px;padding:12px}.feed .head{flex-wrap:wrap}.foot{padding:11px 14px}.filters{padding:0 12px 12px}.filters input{flex:1 1 100%}.proj{grid-template-columns:1fr auto;gap:6px;padding:11px 13px}.proj>*:nth-child(2){grid-row:2;grid-column:1/3}.proj>*:last-child,.thead{display:none}.proj small{display:inline;margin-left:6px}#detail{padding:18px}.tools{flex-wrap:wrap;justify-content:end}.top #clock{display:none}.top nav{display:flex;margin-left:0}.top nav a:not([href="#news"]){display:none}.top nav a{font-size:12px;color:#316acf}.seg button{padding:3px 8px}.intro .tools svg{display:none}.head h2{font-size:16px}}
+</style></head>
+<body id="overview">
+<header class="top"><div class="wrap line"><div class="row"><a href="#overview" class="brand"><svg width="33" height="33" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#183862"/><path d="M8 23V11L16 18L25 10V23" fill="none" stroke="#73ddcb" stroke-width="2.6" stroke-linejoin="round"/><circle cx="8" cy="23" r="2.5" fill="white"/><circle cx="25" cy="10" r="2.5" fill="white"/></svg>NetOps Lab</a><nav><a href="#overview">研究总览</a><a href="#news">进展速报</a><a href="#issues">卡点排查</a><a href="#ledger">项目台账</a></nav></div><div class="stamp"><span id="mode" class="pill">读取中</span><small id="clock"></small></div></div></header>
+<main class="wrap">
+<div class="intro line"><div><h1>研究总览</h1><p id="when"></p></div><div class="tools"><button id="refresh" class="btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10a8 8 0 1 0-.8 7M20 4v6h-6"/></svg>刷新</button><a class="btn" id="export" href="/snapshot.html" download="NetOpsLab.html">下载快照</a></div></div>
+<div id="alert" role="status"></div>
+<div class="stats panel" id="stats"></div>
+<div class="grid"><div class="left">
+<section class="panel"><div class="head"><h2>五条研究线</h2><div class="legend"><span><i style="background:#28ae98"></i>实验</span><span><i style="background:#edb253"></i>待决策</span><span><i style="background:#7196e5"></i>排队及评审</span><div id="range" class="seg"></div></div></div><div id="lanes"></div><div class="foot" id="hint"></div></section>
+<section class="panel" id="issues"><div class="head"><h2>卡点排查</h2><button class="plain" data-list="note">查看研究卡点 ↗</button></div><div id="bottles"></div></section>
+</div>
+<aside class="panel feed" id="news"><div class="head"><h2>进展速报</h2><div id="tabs" class="seg"></div></div><div class="articles" id="posts"></div><div class="foot line"><span id="readcount"></span><button id="read" class="plain">全部标为已读</button></div></aside></div>
+<section class="panel list" id="ledger"><div class="head"><h2>项目台账 <small id="total"></small></h2><button class="plain" id="clear">清空筛选</button></div><div class="filters"><input id="query" type="search" placeholder="搜索课题、证据或项目编号" aria-label="搜索"><select id="track" aria-label="研究方向"></select><select id="filter" aria-label="状态"></select></div><div id="table"></div><div id="more" class="foot line"></div></section>
+<footer>北京时间 · 轮次按调度记录计数 · 进展速报由研究模型撰写或据决策记录整理，实验结论仍需独立核验</footer></main>
+<dialog id="drawer"><div class="line dialoghead"><b id="crumb"></b><button id="close" class="btn">关闭 ✕</button></div><div id="detail"></div></dialog>
+<script id="payload" type="application/json">__RESEARCH_DATA__</script>
+<script>
+'use strict'
+const $=id=>document.getElementById(id), mode='__MODE__'
+let D=JSON.parse($('payload').textContent), shown=12, hours=6, view='全部', chosen='', noteTime=0, offline=false, refreshing=false, received=Date.now()
+const names={gateway:'推理网关',scale:'推理扩容',llm:'AI for Network',ml:'ML 流量模型',pure:'纯 AI · Post-Agent'}
+const labels={running:'实验中',execute:'等待执行',review:'待决策',legacy_review:'待复核',reconsider:'待重议',ready:'待人工核验',trial:'配对实验',preflight:'准备复算',technical:'技术评审',impact:'价值复审',hold:'暂停',blocked:'阻塞',expired:'租约过期',refuted:'已否决'}
+const filters={all:'全部状态',lead:'主线项目',running:'实验中',review:'待负责人决策',children:'等 执行子任务',execute:'等待执行',slow:'活动间隔 ≥ 30 分钟',note:'有卡点速报',hold:'暂停及恢复条件',blocked:'流程异常',jury:'正式评审',ready:'待人工核验'}
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const time=(t,format=1)=>{if(!t)return '暂无记录';const st=new Date((t+28800)*1000).toISOString().replace('T',' ');return format==0?st.slice(11,16):format==1?st.slice(5,16):st.slice(0,19)}
+function dur(s){if(!Number.isFinite(s)||s<0)return '—';if(s<60)return '< 1 分钟';if(s<3600)return Math.floor(s/60)+' 分钟';if(s<86400)return Math.floor(s/3600)+' 小时 '+Math.floor(s%3600/60)+' 分';return Math.floor(s/86400)+' 天 '+Math.floor(s%86400/3600)+' 小时'}
+const duration=t=>t?dur(Math.max(0,D.now-t)):'—'
+const proj=id=>D.projects.find(x=>x.id===id),status=x=>x.active?'决策中':x.pending&&x.state==='review'?'等待子任务':labels[x.state]||x.state
+function chip(x){return `<span class="chip ${esc(x.state)}">${esc(status(x))}</span>`}
+const review=x=>['review','legacy_review','reconsider'].includes(x.state),slow=x=>x.state==='running'&&x.last>0&&D.now-x.last>=1800
+function match(x,k){return k==='all'||(k==='lead'?x.lead:k==='review'?review(x)&&!x.pending:k==='children'?review(x)&&!!x.pending:k==='slow'?slow(x):k==='blocked'?['blocked','expired'].includes(x.state):k==='jury'?['technical','impact'].includes(x.state):k==='note'?D.news.some(n=>n.id===x.id&&n.kind==='卡点'):x.state===k)}
+function count(k){return D.projects.filter(x=>match(x,k)).length}
+let reads=new Set()
+function storage(key,v){try{if(v===undefined)return localStorage.getItem('netops.v1.'+key);localStorage.setItem('netops.v1.'+key,JSON.stringify(v))}catch{}}
+try{reads=new Set(JSON.parse(storage('read')||'[]'))}catch{}
+const ident=n=>[n.id,n.n,n.t,n.title].join('|')
+function mark(n){reads.add(ident(n));storage('read',Array.from(reads).slice(-800))}
+function drawClock(){
+ let stale=mode!=='snapshot'&&Math.max(D.now,Math.floor(Date.now()/1000))-Math.min(D.statusAt,D.at)>180
+ let label=mode==='snapshot'?'离线快照':offline?'连接中断':stale?'数据已过期':D.paused?'暂停派发':mode==='file'?'本地文件':'实时更新'
+ $('mode').className='pill '+(mode==='snapshot'?'blue':offline||stale||D.paused?'warn':'good')
+ $('mode').textContent=label
+ $('clock').textContent=mode==='snapshot'?'生成于 '+time(D.now):'调度记录 '+time(D.at,0)+' · 每 30 秒刷新'
+ $('when').textContent=time(D.at,2)+'  ·  北京时间  ·  '+D.projects.length+' 个项目'
+ const msgs=[offline?'暂时无法连接看板，保留上次成功读取的数据。':stale?'调度记录超过 3 分钟未更新。请先检查调度器与看板服务。':'',D.paused?'调度器已暂停新任务，已启动的任务仍可收尾。':'',D.issues?D.issues+' 项流程异常，请查看项目台账。':'',...D.reasons.map(x=>'资源提示 · '+x)].filter(Boolean)
+ $('alert').innerHTML=msgs.length?`<div class="warn alertbar">${esc(msgs.join('　'))}</div>`:''
+}
+function renderStats(){
+ const vals=[['running','正在实验',count('running'),'执行任务 '+(D.flash??'—')+' · 含子任务 '+(D.sub??'—'),'#0c9b84'],['review','决策阶段',count('review'),'另等子任务 '+count('children')+' · 待执行 '+count('execute'),'#dfa141'],['hold','暂停留档',count('hold'),'保留结论与恢复条件','#8395ad'],['ready','待人工核验',count('ready'),'三审均通过 · 在审 '+count('jury'),'#4977d7']]
+ const icons=['M4 12h5l2-7 3 14 2-7h5','M12 7v5l3 2 M12 3a9 9 0 1 0 .01 0','M4 5h16v4H4zM6 10v9h12v-9m-8 3h4','M12 3l8 3v6q-1 6-8 9-7-3-8-9V6zM9 12l2 2 4-4']
+ $('stats').innerHTML=vals.map(([k,name,val,desc,c],i)=>`<button class="metric" data-list="${k}"><i class="dot" style="color:${c}"></i>${name}<b>${val}</b><small>${desc}</small><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="${icons[i]}"/></svg></button>`).join('')
+}
+function bar(x){
+ let start=D.at-hours*3600
+ return `<div class="bar">`+x.phases.map(([t,k,n],i)=>{
+ const a=Math.max(start,t),b=Math.min(D.at,x.phases[i+1]?.[0]||D.at)
+ if(b<=a)return ''
+ const c=k==='running'?'#28ae98':review({state:k})?'#edb253':['hold','refuted'].includes(k)?'#b1becf':['blocked','expired'].includes(k)?'#d55a56':'#7196e5'
+ return `<i style="left:${(a-start)/(36*hours)}%;width:${(b-a)/(36*hours)}%;background:${c}" title="${esc(time(t)+' – '+time(b)+'  '+(labels[k]||k)+' · R'+n)}"></i>`
+ }).join('')+'</div>'
+}
+function lanes(){
+ $('range').innerHTML=[6,24].map(n=>`<button data-hours="${n}" class="${hours===n?'sel':''}">${n}h</button>`).join('')
+ const axis=Array.from({length:5},(_,i)=>`<span>${i===4?'当前':time(D.at-hours*900*(4-i),0)}</span>`).join('')
+ $('lanes').innerHTML=`<div class="lane axis"><span>研究线 / 当前主项目</span><div class="times">${axis}</div><span style="text-align:right">当前状态 · 持续时间</span></div>`+Object.entries(names).map(([k,name])=>{
+ const all=D.projects.filter(x=>x.lane===k),x=all.find(p=>p.lead)
+ if(!x)return `<button class="lane" data-lane="${k}">${name}<span>暂无主项目</span><span>${all.length} 个课题</span></button>`
+ return `<button class="lane" data-open="${x.id}"><div><div class="title">${name}</div><small>${esc(x.title)} · R${x.n}</small></div>${bar(x)}<div class="status">${chip(x)}<small>${duration(x.since)}</small></div><span class="arrow">›</span></button>`
+ }).join('')
+ $('hint').textContent='时间轴追踪当前主项目，灰色为暂停或缺少记录。点击一行查看决策与实验。'
+}
+function blockers(){
+ const candidates=D.projects.filter(x=>review(x)&&!x.pending&&x.since).sort((a,b)=>a.since-b.since)
+ const a=candidates[0],b=D.projects.filter(x=>x.state==='execute'&&x.since).sort((a,b)=>a.since-b.since)[0]
+ const unit=(k,title,n,desc)=>`<button data-list="${k}" class="issue"><span>${title} ↗</span><b class="${n!=='无等待'&&n!=='0 项'?'quiet':''}">${n}</b><small>${esc(desc)}</small></button>`
+ const q=D.quota,r=D.resources
+ const meter=(title,n,desc,color)=>`<div><div class="line">${title}<b>${typeof n==='number'?n+'%':'—'}</b></div><div class="meter"><i style="width:${Math.min(100,Math.max(n||0,0))}%;background:${color}"></i></div><small>${esc(desc)}</small></div>`
+ $('bottles').innerHTML=`<div class="issuegrid">${unit('review','最长决策等待',a?duration(a.since):'无等待',a?names[a.lane]+' · '+a.id:'无可计时的待决策项目')}${unit('execute','最长执行排队',b?duration(b.since):'无等待',b?names[b.lane]+' · '+b.id:'无可计时的待执行项目')}${unit('slow','30 分钟无新记录',count('slow')+' 项','仅提示，长实验可能仍正常运行')}</div><div class="resources">${meter('Codex 周额度剩余',q.remaining,'重置 '+time(q.reset)+' · 采样 '+time(q.asof,0),'#5580d5')}${meter('24h 存储增量预算已用',r.storage_pct,r.storage_slow?'调度器正在减速':'可用 '+(r.ram_free/1073741824).toFixed(1)+' GiB 内存','#20a18a')}</div><div class="foot">${D.npu.at?'昇腾 · 最近采样 '+time(D.npu.at)+'，空闲 '+Number(D.npu.idle)+' / '+Number(D.npu.detected)+' 张'+(D.now-D.npu.at>300?'（旧记录）':''):'昇腾暂无采样'}　·　流程异常 ${D.issues} 项</div>`
+}
+function posts(){
+ const all=D.news.filter(n=>view==='全部'||n.kind===view||view==='未读'&&!reads.has(ident(n)))
+ $('tabs').innerHTML=['全部','进展','卡点','未读'].map(t=>`<button data-tab="${t}" class="${t===view?'sel':''}">${t}</button>`).join('')
+ $('posts').innerHTML=all.map(n=>`<button class="article" data-news="${D.news.indexOf(n)}"><div class="stamp"><div class="row"><span class="chip ${n.kind==='卡点'?'warn':'good'}">${esc(n.kind)}</span>${esc(names[proj(n.id)?.lane])} · R${n.n}</div><small>${reads.has(ident(n))?'':'<i class="dot unread"></i> '}${time(n.t,D.now-n.t>86400?1:0)}</small></div><h3>${esc(n.title)}</h3><p>${esc(n.result)}</p><p class="limit">${esc(n.limit)}</p><small>${esc(n.by)} · ${['Flash','执行员'].includes(n.by)?'实验自报，待复核':n.by==='复盘'?'据已采纳决策整理':'阶段判断'}　查看证据 ›</small></button>`).join('')||'<div class="empty">当前没有这类速报</div>'
+ $('readcount').textContent=D.news.length+' 条速报 · '+D.news.filter(n=>!reads.has(ident(n))).length+' 条未读'
+}
+function table(){
+ const lane=$('track').value,f=$('filter').value,q=$('query').value.toLowerCase().trim()
+ const rows=D.projects.filter(x=>(!lane||x.lane===lane)&&match(x,f)&&(!q||[x.title,x.id,x.problem,x.why,x.report,x.progress,...x.history.flatMap(h=>[h.assessment,h.task])].join(' ').toLowerCase().includes(q)))
+ rows.sort((a,b)=>['review','execute'].includes(f)?(a.since||Infinity)-(b.since||Infinity):f==='slow'?a.last-b.last:Number(b.lead)-Number(a.lead)||Number(a.state==='hold')-Number(b.state==='hold')||b.last-a.last)
+ $('total').textContent=rows.length+' / '+D.projects.length
+ $('table').innerHTML='<div class="proj thead"><span>研究方向</span><span>项目 / 问题</span><span>状态</span><span>当前记录</span><span>最近活动</span><span></span></div>'+ (rows.slice(0,shown).map(x=>`<button class="proj" data-open="${x.id}"><div>${esc(names[x.lane])}<small>${esc(x.id)} · R${x.n}</small></div><b class="clip">${x.lead?'◆ ':''}${esc(x.title)}</b>${chip(x)}<span class="clip">${esc(x.state==='hold'?'查看恢复条件':slow(x)?'请核对运行状态':x.pending?'等 '+x.pending+' 项 执行子任务':x.priority?'独立复算':duration(x.since))}</span><small>${time(x.last)}</small><span class="arrow">›</span></button>`).join('')||'<div class="empty">没有符合条件的项目</div>')
+ $('more').innerHTML=`<span>已显示 ${Math.min(shown,rows.length)} / ${rows.length} · ◆ 主项目</span>`+(shown<rows.length?'<button class="plain" data-more="1">再显示 20 项 ↓</button>':'')
+}
+function details(id,note=null,update=false){
+ const x=proj(id);if(!x)return
+ chosen=id;noteTime=note?.t||0
+ const h=x.history[0],box=$('drawer'),old=box.scrollTop
+ $('crumb').textContent=(names[x.lane]||'研究项目')+'  /  '+x.id
+ const block=(title,str,klass='')=>str?`<div class="callout ${klass}"><h3>${esc(title)}</h3><p>${esc(str)}</p></div>`:''
+ let msg=note?block(note.by+' · '+note.title+' · R'+note.n,note.result+' '+note.limit+(note.evidence?'　原轮判断摘录 · '+note.evidence:''),note.kind==='卡点'?'alert':''):''
+ const events=x.phases.slice(-8).reverse().map(([t,k,i])=>`<div class="line small"><span>${time(t)} · R${i}</span>${esc(labels[k]||k)}</div>`).join('')
+ const conditions=x.state==='hold'||x.state==='refuted', extra=x.pending?'仍有 '+x.pending+' 个 执行子任务待交付。':review(x)?'等待决策模型 复核本轮证据。':x.state==='execute'?'已获执行授权，等待资源和调度。':x.state==='running'?'最新记录包括工具活动，不能据此认定已有正向结果。':x.reason
+ $('detail').innerHTML=`<h2>${esc(x.title)}</h2><div class="row">${chip(x)}<small>R${x.n} · 状态持续 ${duration(x.since)} · 最近活动 ${time(x.last)}</small></div>${msg}
+ ${block('流程状态',extra+(slow(x)?' 近 30 分钟没有新活动，请核实是否仍在计算。':''),slow(x)?'alert':'')}
+ <p>${esc(x.problem)}</p>
+ ${block('主线关注点',x.why)}
+ ${x.wave?.t?block('负责人并行调查 · '+time(x.wave.t),x.wave.assessment,'alert')+'<details><summary>本轮最近一批子任务 · '+x.jobs.length+' 项</summary>'+x.jobs.map(j=>'<p><b>'+esc(({returned:'已返回',interrupted:'中断',failed:'失败'})[j.state]||j.state)+'</b>　'+esc(j.job)+'</p>').join('')+'</details>':''}
+ ${block(h?'负责人判断 · R'+h.n+' 后 · '+time(h.t):'当前依据',h?.assessment||x.reason,'alert')}
+ ${block(conditions?'恢复条件或暂停理由':h&&h.n===x.n?'最新派单':'本轮任务',h?.task||x.reason)}
+ ${x.progress||x.report?`<section><h3>实验记录 · R${x.n}</h3><small>${x.end?'本轮已收尾 · '+time(x.end):'当前检查点，尚未正式交付'} · 摘录</small><p>${esc(x.report||x.progress)}</p></section>`:''}
+ <section><h3>独立核验 · R${x.n}</h3><div class="labels">${['创新','可信','价值'].map((k,i)=>`<span class="chip ${x.gates[i]==='PASS'?'good':''}">${k} · ${esc(x.gates[i]||'暂无')}</span>`).join('')}</div></section>
+ <section><h3>模型分工</h3><p>本轮请求　${esc(x.worker||'暂无')}<br>回执模型　${esc(x.received||'等待记录')}</p><details><summary>当前配置 · 新任务使用</summary>${Object.entries(x.policy||{}).map(([k,v])=>'<p>'+esc(({design:'选题',intake:'初审',lead:'负责人',review:'批量复审',method:'独立设计',research:'主实验',trial:'配对实验',novelty:'创新',credibility:'可信',impact:'价值'})[k])+'　'+esc(v)+'</p>').join('')}</details></section>
+ <section><h3>近期决策</h3>${x.history.map(y=>`<details ${note&&y.n===note.n?'open':''}><summary>${time(y.t)}　R${y.n} · ${esc(y.decision)}</summary><p>${esc(y.assessment)}</p><p>${esc(y.task)}</p></details>`).join('')||'<small>没有可读的决策记录</small>'}</section>
+ <section><h3>最近的状态变更</h3>${events||'<small>暂无记录</small>'}</section>
+ <section><button class="btn" data-lane="${esc(x.lane)}">查看本方向全部项目 →</button></section>`
+ if(!box.open)box.showModal()
+ box.scrollTop=update?old:0
+}
+function render(){
+ drawClock();renderStats();lanes();blockers();posts();table()
+ if($('drawer').open&&chosen){
+  const open=[...document.querySelectorAll('#detail details[open]')].map(e=>e.querySelector('summary').textContent)
+  details(chosen,D.news.find(n=>n.id===chosen&&n.t===noteTime),true)
+  document.querySelectorAll('#detail details').forEach(e=>e.open=open.includes(e.querySelector('summary').textContent))
+ }
+}
+function jump(k,lane=''){
+ $('drawer').close();$('track').value=lane;$('filter').value=k;$('query').value='';shown=12;table();$('ledger').scrollIntoView()
+}
+function select(id,dict){$(id).innerHTML=Object.entries(dict).map(([k,v])=>`<option value="${esc(k)}">${esc(v)}</option>`).join('')}
+select('track',{'':'全部方向',...names});select('filter',filters)
+for(const k of ['query','track','filter'])$(k).oninput=()=>{shown=12;table()}
+$('drawer').onclose=()=>{chosen='';noteTime=0}
+$('drawer').onclick=e=>{if(e.target===$('drawer')&&e.clientX<$('drawer').getBoundingClientRect().left)$('drawer').close()}
+$('close').onclick=()=>$('drawer').close()
+$('read').onclick=()=>{D.news.forEach(mark);posts()}
+$('clear').onclick=()=>jump('all')
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return
+ const d=b.dataset
+ if(d.hours){hours=Number(d.hours);lanes()}
+ if(d.list)jump(d.list)
+ if(d.lane)jump('all',d.lane)
+ if(d.tab){view=d.tab;posts();$('posts').scrollTop=0}
+ if(d.more){shown+=20;table()}
+ if(d.open)details(d.open)
+ if(d.news!=null){const n=D.news[Number(d.news)];if(n){mark(n);details(n.id,n);posts()}}
+})
+async function refresh(){
+ if(mode==='file'){if(!$('drawer').open)location.reload();return}
+ if(refreshing||mode!=='live')return
+ refreshing=true;$('refresh').disabled=true
+ try{
+ const res=await fetch('/data',{cache:'no-store',signal:AbortSignal.timeout(12000)})
+ if(!res.ok)throw Error('offline')
+ const next=await res.json()
+ if(!Array.isArray(next.projects)||next.now<D.now)throw Error('replay')
+ D=next;offline=false;received=Date.now();render()
+ }catch{offline=true;drawClock()}
+ finally{refreshing=false;$('refresh').disabled=false}
+}
+$('refresh').onclick=refresh
+$('refresh').hidden=mode==='snapshot';$('export').hidden=mode!=='live'
+if(mode==='file'){
+ try{const u=JSON.parse(sessionStorage.getItem('netopsView')||'null');if(u){
+ for(const k of ['query','track','filter'])$(k).value=u[k]
+ hours=u.hours;view=u.view;shown=u.shown;requestAnimationFrame(()=>{window.scrollTo(0,u.y);$('posts').scrollTop=u.scroll})
+ }}catch{}
+ window.addEventListener('pagehide',()=>{try{sessionStorage.setItem('netopsView',JSON.stringify({hours,view,shown,y:scrollY,scroll:$('posts').scrollTop,query:$('query').value,track:$('track').value,filter:$('filter').value}))}catch{}})
+}
+if(mode!=='snapshot'){
+ setInterval(()=>{if(!document.hidden&&!(mode==='file'&&document.activeElement===$('query')))refresh()},30000)
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-received>30000)refresh()})
+ setInterval(drawClock,15000)
+}
+render()
+</script></body></html>

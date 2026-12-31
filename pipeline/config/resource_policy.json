@@ -1,0 +1,17 @@
+{
+  "cpu_target_pct": 70,
+  "ram_reserve_gib": 16,
+  "disk_floor_gib": 256,
+  "growth_24h_gib": 100,
+  "workspace_24h_gib": 100,
+  "downloads_24h_gib": 100,
+  "cpu_wait_pct": 20,
+  "io_stall_pct": 20,
+  "ram_stall_pct": 2,
+  "storage_slow_pct": 90,
+  "bulk_pause_pct": 98,
+  "large_write_mib": 32,
+  "cleanup_pct": 90,
+  "cleanup_interval_seconds": 1800,
+  "cache_idle_seconds": 3600
+}

@@ -1,0 +1,83 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+export LC_ALL=C.UTF-8
+root="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd -P)"
+app="$root/pipeline"
+src="$app/src"
+state="$root/var/state"
+queue="$state/scheduler"
+dashboard="$root/var/dashboard"
+export PYTHONPATH="$src:$app/support:$root"
+export PYTHONSAFEPATH=1
+cd "$root"
+run_source() {
+    local script="$1"
+    shift
+    exec /usr/bin/python3 -Bu "$src/$script.py" "$@"
+}
+active() { tmux has-session -t "=$1" 2>/dev/null; }
+launch() {
+    local command
+    printf -v command 'exec %q %q' "$app/control" "$2"
+    tmux new-session -d -s "$1" -c "$root" "$command"
+}
+name=netopslab-research
+observer=netopslab-viewer
+action=${1:-status}
+if (($#)); then shift; fi
+case "$action" in
+    test) exec /usr/bin/python3 -B "$app/tests/run.py" "$@" ;;
+    audit) run_source repository "$@" ;;
+    models) run_source model_policy "$@" ;;
+    projects) run_source workspaces "$@" ;;
+    diagram) run_source architecture ;;
+    check) run_source workflow ;;
+    leads) run_source lead_report ;;
+    lessons) run_source judgment ;;
+    accelerators) run_source ascend ;;
+    timing) run_source timing "$@" ;;
+    dashboard)
+        case "${1:-status}" in
+            start) mkdir -p "$dashboard"; active "$observer" || launch "$observer" _observe ;;
+            stop) if active "$observer"; then tmux kill-session -t "=$observer"; fi; exit 0 ;;
+            build) run_source dashboard build ;;
+            password) run_source dashboard password ;;
+            export) run_source dashboard export "${2:?provide absolute path}" ;;
+            status) ;;
+            *) exit 2 ;;
+        esac
+        if active "$observer"; then echo 'Observer active'; else echo 'Observer stopped'; fi
+        echo "Private HTML at $dashboard/dashboard.html"
+        echo "SSH forward 8765:$dashboard/dashboard.sock"
+        if active "$observer"; then run_source dashboard listeners; fi
+        ;;
+    _observe) run_source dashboard serve >>"$dashboard/observer.log" 2>&1 ;;
+    _supervise) run_source supervisor >>"$queue/manager.log" 2>&1 ;;
+    start)
+        /usr/bin/python3 -B "$src/repository.py" --deployment
+        /usr/bin/python3 -B "$src/model_policy.py" check >/dev/null
+        "$app/control" dashboard start >/dev/null
+        if active "$name"; then
+            if [[ -f "$queue/PAUSE_RESEARCH" ]]; then echo 'Dispatcher still draining' >&2; exit 1; fi
+            echo 'Dispatcher already running'
+            exit 0
+        fi
+        rm -f "$queue/PAUSE_RESEARCH"
+        launch "$name" _supervise
+        ;;
+    stop)
+        : >"$queue/PAUSE_RESEARCH"
+        echo 'Draining. No new model jobs.'
+        ;;
+    status)
+        if active "$name"; then
+            if [[ -f "$queue/PAUSE_RESEARCH" ]]; then echo 'Dispatcher draining'; else echo 'Dispatcher active'; fi
+        else echo 'Dispatcher stopped'; fi
+        for snapshot in supervisor status; do
+            if [[ -f "$queue/$snapshot.json" ]]; then cat "$queue/$snapshot.json"; echo; fi
+        done
+        /usr/bin/python3 -B "$src/ascend.py" summary
+        tail -6 "$queue/manager.log" 2>/dev/null || true ;;
+    *) echo 'Use status, projects, models, audit, test, check, diagram, dashboard, leads, lessons, timing, accelerators, start or stop.' >&2; exit 2 ;;
+esac
