@@ -25,6 +25,7 @@ NetOpsLab 是一个长期运行的自主科研控制器。它将选题、技术�
 | --- | --- |
 | [长期研究](pipeline/docs/field_study.md) | 研究笔记、跨线交流与可选提名 |
 | [方向复核](pipeline/docs/directions.md) | 原始主张、独立意见和后续实验 |
+| [科研产出复盘](docs/research-watch.md) | 只读采集、配对结果和人类工作量估算 |
 | [控制器](pipeline/README.md) | 调度、状态、恢复和只读看板 |
 | [模型配置](pipeline/docs/models.md) | 角色、路由、预算与冻结规则 |
 | [选题依据](docs/selection.md) | 价值判断、强基线和证据标准 |
