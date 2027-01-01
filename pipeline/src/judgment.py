@@ -132,8 +132,30 @@ def calibration(rows):
   result[kind]=item
  return result
 
+def related_lessons(rows,query):
+ # Search the measured hypothesis and the reported cause, not the project title.
+ def terms_of(s):
+  # Match Latin words intact. Common letter pairs and numeric results
+  # otherwise dominate short English searches and mixed-language reports.
+  words=re.findall(r'[a-z][a-z0-9_]{2,}',s.lower())
+  pairs=re.findall(r'(?=([\u4e00-\u9fff]{2}))',s)
+  return set(words+pairs)
+ terms=terms_of(query)
+ if not terms:return []
+ hits=[]
+ for row in rows:
+  v=row.get('resolution') or {}
+  f=row.get('forecast')
+  if not f or v.get('result') not in ('met','missed') or not v.get('lesson'):continue
+  other=terms_of(' '.join((f['event'],f['risk'],v['lesson'])))
+  common=len(terms & other)
+  if common>=4 and common>=.1*min(len(terms),len(other)):
+   hits.append((common/(len(terms)+len(other)),dict(lane=row['lane'],source=row['source'],
+                event=f['event'],result=v['result'],lesson=v['lesson'])))
+ return [x[1] for x in sorted(hits,key=lambda x:-x[0])[:2]]
+
 @optional
-def context(exclude=()):
+def context(exclude=(),query=''):
  rows=[item for item in history() if item['project'] not in exclude]
  # Most recent comparable outcomes, including successes. No filtering on surprise or sign.
  lessons=[];used=set()
@@ -142,7 +164,9 @@ def context(exclude=()):
   if not v or not item['forecast'] or item['lane'] in used or v['result']=='unknown':continue
   lessons.append(dict(lane=item['lane'],forecast=item['forecast'],result=v['result'],lesson=v['lesson']))
   used.add(item['lane'])
- return dict(summary=summary(rows),calibration=calibration(rows),examples=lessons,retrospective=read(Path(__file__).resolve().parents[1]/'prompts/judgment_notes.md')[:1000])
+ result=dict(summary=summary(rows),calibration=calibration(rows),examples=lessons,retrospective=read(Path(__file__).resolve().parents[1]/'prompts/judgment_notes.md')[:1000])
+ if query:result['related']=related_lessons(rows,query)
+ return result
 
 if __name__=='__main__':
  print(json.dumps(context(),ensure_ascii=False,indent=2))

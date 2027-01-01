@@ -10,6 +10,15 @@ DATA=dict(receipt='success',report='REVIEW\nfixed score 12.35%',area='ml')
 class Judgments(unittest.TestCase):
  setUp=fixtures.Lifecycle.setUp
  plan=fixtures.Lifecycle.plan
+ def test_mechanism_examples_without_order_authority(self):
+  self.start_forecast()
+  self.decide(decision='HOLD',outcome=OBS)
+  hits=j.context(query='cheap baseline shared input artifact')['related']
+  self.assertEqual([r['lesson'] for r in hits],[OBS['lesson']])
+  self.assertFalse(j.context(exclude=[self.d.name[:10]],query=OBS['lesson'])['related'])
+  self.assertFalse(j.context(query='unrelated')['related'])
+  self.assertEqual(o.assignment(self.d,self.r)['decision'],'HOLD')
+  self.assertFalse(j.related_lessons([dict(forecast=PRED,resolution=dict(OBS,result='unknown'))],PRED['event']))
  def decide(self,**value):
   with patch.object(o,'ask',return_value=json.dumps({self.d.name[:10]:dict(assessment='test',**value)})) as ask,patch.object(h,'reserve',return_value=True):
    o.review([self.plan()[0].row])

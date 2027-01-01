@@ -32,6 +32,9 @@ class PostAgent(unittest.TestCase):
   pending={pure[0].name:None,rows[0][0].name:None}
   self.assertEqual(b.pending_starts(rows+[pure],pending),{pure[0].name})
  def test_strategy(self):
-  with patch.object(h,'H',self.root),patch.object(b.m,'selected',return_value=[]),patch.object(b.m,'rows',return_value=[]),patch.object(b.m,'sync'),patch.object(b.m.intake,'claim',return_value=None) as claim,patch.object(b.m.jury,'searched',return_value=True),patch.object(h,'reserve',return_value=True),patch.object(h,'ask',return_value='{"advice":{},"ideas":[{"area":"pure","problem":"ordinary application tasks","vote":"SUPPORTED","feedback":"https://example.com/a"}]}'):
+  with patch.object(h,'H',self.root),patch.object(b.m,'selected',return_value=[]),patch.object(b.m,'rows',return_value=[]),patch.object(b.m,'sync'),patch.object(b.m.intake,'claim',return_value=None) as claim,patch.object(b.m.jury,'searched',return_value=True),patch.object(h,'reserve',return_value=True),patch.object(h,'ask',return_value='{"advice":{},"ideas":[{"area":"pure","problem":"ordinary application tasks","vote":"SUPPORTED","feedback":"https://example.com/a"}]}') as ask:
    h.strategy()
-   claim.assert_called_once_with('llm','ordinary application tasks',p.PURE_SCOPE)
+   self.assertIn(p.PURE_SEARCH,ask.call_args.args[1])
+   claim.assert_called_once()
+   self.assertEqual(claim.call_args.args,('llm','ordinary application tasks',p.PURE_SCOPE))
+   self.assertEqual(claim.call_args.kwargs['proposal']['lane'],'pure')

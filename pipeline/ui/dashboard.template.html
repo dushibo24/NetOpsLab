@@ -17,10 +17,11 @@
 <div class="stats panel" id="stats"></div>
 <div class="grid"><div class="left">
 <section class="panel"><div class="head"><h2>五条研究线</h2><div class="legend"><span><i style="background:#28ae98"></i>实验</span><span><i style="background:#edb253"></i>待决策</span><span><i style="background:#7196e5"></i>排队及评审</span><div id="range" class="seg"></div></div></div><div id="lanes"></div><div class="foot" id="hint"></div></section>
+<details class="panel" id="studies" hidden><summary style="cursor:pointer;padding:16px">长期研究笔记 · 当前疑问</summary><div id="questions" style="padding:0 16px 12px;overflow-wrap:anywhere"></div></details>
 <section class="panel" id="issues"><div class="head"><h2>卡点排查</h2><button class="plain" data-list="note">查看研究卡点 ↗</button></div><div id="bottles"></div></section>
 </div>
 <aside class="panel feed" id="news"><div class="head"><h2>进展速报</h2><div id="tabs" class="seg"></div></div><div class="articles" id="posts"></div><div class="foot line"><span id="readcount"></span><button id="read" class="plain">全部标为已读</button></div></aside></div>
-<section class="panel list" id="ledger"><div class="head"><h2>项目台账 <small id="total"></small></h2><button class="plain" id="clear">清空筛选</button></div><div class="filters"><input id="query" type="search" placeholder="搜索课题、证据或项目编号" aria-label="搜索"><select id="track" aria-label="研究方向"></select><select id="filter" aria-label="状态"></select></div><div id="table"></div><div id="more" class="foot line"></div></section>
+<section class="panel list" id="ledger"><div class="head"><h2>项目台账 <small id="total"></small></h2><small id="directionStats"></small><button class="plain" id="clear">清空筛选</button></div><div class="filters"><input id="query" type="search" placeholder="搜索课题、证据或项目编号" aria-label="搜索"><select id="track" aria-label="研究方向"></select><select id="filter" aria-label="状态"></select></div><div id="table"></div><div id="more" class="foot line"></div></section>
 <footer>北京时间 · 轮次按调度记录计数 · 进展速报由研究模型撰写或据决策记录整理，实验结论仍需独立核验</footer></main>
 <dialog id="drawer"><div class="line dialoghead"><b id="crumb"></b><button id="close" class="btn">关闭 ✕</button></div><div id="detail"></div></dialog>
 <script id="payload" type="application/json">__RESEARCH_DATA__</script>
@@ -28,7 +29,7 @@
 'use strict'
 const $=id=>document.getElementById(id), mode='__MODE__'
 let D=JSON.parse($('payload').textContent), shown=12, hours=6, view='全部', chosen='', noteTime=0, offline=false, refreshing=false, received=Date.now()
-const names={gateway:'推理网关',scale:'推理扩容',llm:'AI for Network',ml:'ML 流量模型',pure:'纯 AI · Post-Agent'}
+const names={gateway:'推理网关',scale:'推理扩容',llm:'AI for Network',ml:'ML 流量模型',pure:'纯 AI · 语言模型、推荐、Agent 等'}
 const labels={running:'实验中',execute:'等待执行',review:'待决策',legacy_review:'待复核',reconsider:'待重议',ready:'待人工核验',trial:'配对实验',preflight:'准备复算',technical:'技术评审',impact:'价值复审',hold:'暂停',blocked:'阻塞',expired:'租约过期',refuted:'已否决'}
 const filters={all:'全部状态',lead:'主线项目',running:'实验中',review:'待负责人决策',children:'等 执行子任务',execute:'等待执行',slow:'活动间隔 ≥ 30 分钟',note:'有卡点速报',hold:'暂停及恢复条件',blocked:'流程异常',jury:'正式评审',ready:'待人工核验'}
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
@@ -70,6 +71,9 @@ function bar(x){
  }).join('')+'</div>'
 }
 function lanes(){
+ const fields=D.studies||[]
+ $('studies').hidden=!fields.length
+ $('questions').innerHTML=fields.map(v=>`<p><b>${esc(v.title)}</b> <small>${v.at?esc(time(v.at)):''}</small><br>${esc(v.question||'尚无笔记')}</p>`).join('')
  $('range').innerHTML=[6,24].map(n=>`<button data-hours="${n}" class="${hours===n?'sel':''}">${n}h</button>`).join('')
  const axis=Array.from({length:5},(_,i)=>`<span>${i===4?'当前':time(D.at-hours*900*(4-i),0)}</span>`).join('')
  $('lanes').innerHTML=`<div class="lane axis"><span>研究线 / 当前主项目</span><div class="times">${axis}</div><span style="text-align:right">当前状态 · 持续时间</span></div>`+Object.entries(names).map(([k,name])=>{
@@ -83,9 +87,11 @@ function blockers(){
  const candidates=D.projects.filter(x=>review(x)&&!x.pending&&x.since).sort((a,b)=>a.since-b.since)
  const a=candidates[0],b=D.projects.filter(x=>x.state==='execute'&&x.since).sort((a,b)=>a.since-b.since)[0]
  const unit=(k,title,n,desc)=>`<button data-list="${k}" class="issue"><span>${title} ↗</span><b class="${n!=='无等待'&&n!=='0 项'?'quiet':''}">${n}</b><small>${esc(desc)}</small></button>`
+ const z=D.direction||{}
+ $('directionStats').textContent=z.projects==null?'':'待初审 '+z.pending_intake+' · 已记录主张 '+z.anchored+'/'+z.projects+' · 方向复核 '+z.comparisons+' 批 · 已进入决策 '+z.seen+'/'+z.opinions+' 份'
  const q=D.quota,r=D.resources
  const meter=(title,n,desc,color)=>`<div><div class="line">${title}<b>${typeof n==='number'?n+'%':'—'}</b></div><div class="meter"><i style="width:${Math.min(100,Math.max(n||0,0))}%;background:${color}"></i></div><small>${esc(desc)}</small></div>`
- $('bottles').innerHTML=`<div class="issuegrid">${unit('review','最长决策等待',a?duration(a.since):'无等待',a?names[a.lane]+' · '+a.id:'无可计时的待决策项目')}${unit('execute','最长执行排队',b?duration(b.since):'无等待',b?names[b.lane]+' · '+b.id:'无可计时的待执行项目')}${unit('slow','30 分钟无新记录',count('slow')+' 项','仅提示，长实验可能仍正常运行')}</div><div class="resources">${meter('Codex 周额度剩余',q.remaining,'重置 '+time(q.reset)+' · 采样 '+time(q.asof,0),'#5580d5')}${meter('24h 存储增量预算已用',r.storage_pct,r.storage_slow?'调度器正在减速':'可用 '+(r.ram_free/1073741824).toFixed(1)+' GiB 内存','#20a18a')}</div><div class="foot">${D.npu.at?'昇腾 · 最近采样 '+time(D.npu.at)+'，空闲 '+Number(D.npu.idle)+' / '+Number(D.npu.detected)+' 张'+(D.now-D.npu.at>300?'（旧记录）':''):'昇腾暂无采样'}　·　流程异常 ${D.issues} 项</div>`
+ $('bottles').innerHTML=`<div class="issuegrid">${unit('review','最长决策等待',a?duration(a.since):'无等待',a?names[a.lane]+' · '+a.id:'无可计时的待决策项目')}${unit('execute','最长执行排队',b?duration(b.since):'无等待',b?names[b.lane]+' · '+b.id:'无可计时的待执行项目')}${unit('slow','30 分钟无新记录',count('slow')+' 项','仅提示，长实验可能仍正常运行')}</div><div class="resources">${meter('Codex 周额度剩余',q.remaining,'重置 '+time(q.reset)+' · 采样 '+time(q.asof,0)+(q.planned_pct!=null?' · 累计计划 '+q.planned_pct.toFixed(1)+'% · 提前 '+q.advance_pp.toFixed(1)+' 个百分点':''),'#5580d5')}${meter('24h 存储增量预算已用',r.storage_pct,r.storage_slow?'调度器正在减速':'可用 '+(r.ram_free/1073741824).toFixed(1)+' GiB 内存','#20a18a')}</div><div class="foot">${D.npu.at?'昇腾 · 最近采样 '+time(D.npu.at)+'，空闲 '+Number(D.npu.idle)+' / '+Number(D.npu.detected)+' 张'+(D.now-D.npu.at>300?'（旧记录）':''):'昇腾暂无采样'}　·　等待 CPU 的在途任务 ${D.cpuWaiting||0} 项　·　流程异常 ${D.issues} 项</div>`
 }
 function posts(){
  const all=D.news.filter(n=>view==='全部'||n.kind===view||view==='未读'&&!reads.has(ident(n)))
@@ -114,6 +120,11 @@ function details(id,note=null,update=false){
  ${block('流程状态',extra+(slow(x)?' 近 30 分钟没有新活动，请核实是否仍在计算。':''),slow(x)?'alert':'')}
  <p>${esc(x.problem)}</p>
  ${block('主线关注点',x.why)}
+ ${block('首次记录的研究主张',x.direction?.thesis)}
+ ${block('近期方向判断',x.direction?.change)}
+ ${block('独立意见 · 无表决权',x.direction?.opinion)}
+ ${block('同批比较',x.direction?.comparison)}
+ ${block('负责人回应',x.direction?.reply)}
  ${x.wave?.t?block('负责人并行调查 · '+time(x.wave.t),x.wave.assessment,'alert')+'<details><summary>本轮最近一批子任务 · '+x.jobs.length+' 项</summary>'+x.jobs.map(j=>'<p><b>'+esc(({returned:'已返回',interrupted:'中断',failed:'失败'})[j.state]||j.state)+'</b>　'+esc(j.job)+'</p>').join('')+'</details>':''}
  ${block(h?'负责人判断 · R'+h.n+' 后 · '+time(h.t):'当前依据',h?.assessment||x.reason,'alert')}
  ${block(conditions?'恢复条件或暂停理由':h&&h.n===x.n?'最新派单':'本轮任务',h?.task||x.reason)}

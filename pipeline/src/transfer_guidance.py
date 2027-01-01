@@ -13,6 +13,7 @@ SCOUT={
 TIPS={}
 NEWS='已有值得用户关注的可核查发现或关键障碍时，在该项目的执行、暂停或并行委派决策 JSON 中另加可选字段 "bulletin":{"kind":"进展或卡点二选一","title":"简短中文结论","result":"样本、对照与实测数值","limit":"未解问题或验证条件"}，kind 仅用“进展”或“卡点”。内容显示在私有看板，不放路径、敏感信息和隐藏数据。仅在有新证据时填写，评审规则不变。'
 def guidance(prompt):
+ if prompt.startswith('[field_study]\n'):return ''
  return '\n'.join([INTRO,*([NEWS] if '待核对项目' in prompt else []),*NOTES.values(),*(v for tag,v in TIPS.items() if tag in prompt)])+'\n'
 def lead(key):
  for code,row in json.loads((P/'scheduler/leadership.json').read_text()).items() if (P/'scheduler/leadership.json').exists() else ():

@@ -36,7 +36,9 @@ class Holds(unittest.TestCase):
   self.assertEqual(l.load(h.H/'reconsider'/self.d.name/self.r.name/'20/prior.json'),self.prev)
   with self.assertRaises(ValueError):o.issue(self.d,self.r,'second','test')
  def test_reject(self):
-  self.review('HOLD')
+  # Keep the second decision between the two dated design fixtures.
+  with patch.object(o,'now',return_value='2026-12-31T12:00:00+08:00'):
+   self.review('HOLD')
   self.assertFalse(o.queued([self.row]))
   self.design(22,'Different causal hypothesis!','2027-01-01T00:00:00+08:00')
   self.assertFalse(o.queued([self.row]))

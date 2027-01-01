@@ -3,7 +3,7 @@ import model_policy as routespec
 import os,resource_gate as gate,fcntl,time,traceback,collections,shutil,json,os,sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-import manager as m,hybrid_ops as h
+import manager as m,hybrid_ops as h,direction,field_study
 from ledger import read,load,save,now,put,P
 from priorities import G,W,AI,ML,PURE,HYBRID_SCOUT
 import flash_orders as orders,trial,trial_platform,workflow,supply,timing,leadership,delegation
@@ -90,6 +90,10 @@ def allocation(log,ts,cap):
 def choose(mix,options):
  n=sum(x['starts'] for x in mix.values())
  return max(options,key=lambda x:((n+1)*mix[x]['target']/100-mix[x]['starts'])) if options else None
+def decision_room(mode,inflight,free):
+ # Only one extra decision in catch-up, never a second dispatcher or a
+ # second execution lease. The quota lock still serializes all launches.
+ return inflight==0 or (inflight==1 and free and mode=='catch_up')
 def review_batch(todo,ts,cap,busy):
  # Coalesce ordinary progress reports only while workers still have other work.
  if not todo:return []
@@ -110,10 +114,12 @@ def agenda(plan,ts,cap,busy,urgent=()):
  if batch and len(batch)<4:batch=batch+legacy[:1]
  elif not ordinary and not busy:batch=legacy[:4]
  return ordinary,legacy,batch
-def pending_intake(backend=None,policy=None):
- for mark in sorted((P/'intake').glob('*/await-review.json'),key=lambda p:p.stat().st_mtime):
-  if (mark.parent/'result.json').exists():continue
-  if backend is None or m.intake.intake_route(mark.parent,policy)['backend']==backend:return mark.parent
+def pending_intake(backend=None,policy=None,log=(),ts=0):
+ # Rotate past failed or cooling votes, including a first UNCERTAIN vote.
+ last={v['target']:v['time'] for v in log if v['job']=='review'}
+ waiting=[d for d in direction.pending() if backend is None or m.intake.intake_route(d,policy)['backend']==backend]
+ for d in sorted(waiting,key=lambda p:last.get('intake/'+p.name[:10],0)):
+  if not ts or ts-last.get('intake/'+d.name[:10],0)>90:return d
 
 def screen(folder):
  # One paid invocation per reservation, including a second opinion.
@@ -141,6 +147,7 @@ def cycle(pool,jobs):
  # Re-anchor once after the legacy workload has finished.
  assigned=[(d,r) for d,r in running if (r/'assignment.json').exists()]
  resources=gate.snapshot()
+ resources['cpu_waiting']=[d.name[:10] for d,r in running if (r/'cpu-wait.json').exists()]
  free=resources['launch_budget']>0
  if H==gate.ROOT.parent and ts-load(gate.ROOT/'attempt.json').get('at',0)>=300:
   submit('inventory',gate.survey)
@@ -197,13 +204,16 @@ def cycle(pool,jobs):
  running_plan=[v for v in plan if v.action=='running' and v.name in leads and delegation.needs_kickoff(v.row[0],v.row[2],ts)]
  subjobs=[k for k in jobs if k.startswith('sub/')]
  active_leads=[k.split('/')[1][:10] for k in jobs if k.startswith('lead/')]
- need=supply.due(inv,log,ts,cap) if free else {}
+ waiting_votes=direction.pending()
+ queued_lanes={load(d/'await-review.json').get('lane') for d in waiting_votes}
+ need={k:v for k,v in supply.due(inv,log,ts,cap).items() if k not in queued_lanes} if free and not cap.get('field_study') else {}
+ fields=field_study.status() if cap.get('field_study') else []
  q=h.meter.refresh(H,len(running)>live)
  if (special or running_plan or ((batch or need or wanted or by_action['technical'] or by_action['impact']) and 'astra' not in jobs)) and not any(v['job']=='method' and ts-v['time']<10 for v in log) and any(h.codex_launch(x) and x['time']>=q.get('at',ts+1) for x in log) and not q.get('error'):
   q=h.meter.refresh(H,len(running)>live,force=True)
  ts=time.time()
  used=collections.Counter(v['job'] for v in log if ts-v['time']<86400)
- put(H/'status.json',dict(at=now(),dispatcher='workflow',active_leads=active_leads,subtasks_active=len(subjobs),subtasks_waiting=sorted(k[:10] for k in waiting_sub),lead_waiting=[p.name[:10] for p in special if p.name[:10] not in active_leads],workflow=info,resources=resources,backlog=timing.backlog(by_action['execute'],cfg,ts),refill_due=list(need),legacy_waiting=len(legacy),reconsidering=[d.name[:10] for d,x,r,s in todo if orders.assignment(d,r).get('decision')=='HOLD'],preflights=preflights,review_batch=[v[0].name[:10] for v in batch],started_24h=dict(used),astra_7d=sum(h.codex_launch(v) and ts-v['time']<604800 for v in log),quota=h.meter.pace(q,ts,cap),limits=cap,unlimited_decision_lanes=routespec.OPEN_DECISIONS,active_flash=live+len(subjobs)+sum(t=='running' for record in trials for t in record['arms'].values()),executors=len(assigned),trials=trials,method_slots=branch_slots,astra_mix=allocation([v for v in log if h.codex_launch(v)],ts,cap),running_by_track=dict(collections.Counter(m.priorities.track(d,x,cfg) for d,x,r,s in focus if s=="running")),waiting_astra=[d.name[:10] for d,x,r,s in todo if backend('lead' if d.name in leads else 'review',lanes.get(d.name))=='codex'],waiting_claude=[d.name[:10] for d,x,r,s in todo if backend('lead' if d.name in leads else 'review',lanes.get(d.name))=='claude'],old_rounds=len(running)-live,queue=list(jobs)))
+ put(H/'status.json',dict(at=now(),dispatcher='workflow',active_leads=active_leads,subtasks_active=len(subjobs),subtasks_waiting=sorted(k[:10] for k in waiting_sub),lead_waiting=[p.name[:10] for p in special if p.name[:10] not in active_leads],workflow=info,direction=direction.summary(),resources=resources,backlog=timing.backlog(by_action['execute'],cfg,ts),refill_due=list(need),studies=fields,legacy_waiting=len(legacy),reconsidering=[d.name[:10] for d,x,r,s in todo if orders.assignment(d,r).get('decision')=='HOLD'],preflights=preflights,review_batch=[v[0].name[:10] for v in batch],started_24h=dict(used),astra_7d=sum(h.codex_launch(v) and ts-v['time']<604800 for v in log),quota=h.meter.pace(q,ts,cap),limits=cap,unlimited_decision_lanes=routespec.OPEN_DECISIONS,active_flash=live+len(subjobs)+sum(t=='running' for record in trials for t in record['arms'].values()),executors=len(assigned),trials=trials,method_slots=branch_slots,astra_mix=allocation([v for v in log if h.codex_launch(v)],ts,cap),running_by_track=dict(collections.Counter(m.priorities.track(d,x,cfg) for d,x,r,s in focus if s=="running")),waiting_astra=[d.name[:10] for d,x,r,s in todo if backend('lead' if d.name in leads else 'review',lanes.get(d.name))=='codex'],waiting_claude=[d.name[:10] for d,x,r,s in todo if backend('lead' if d.name in leads else 'review',lanes.get(d.name))=='claude'],old_rounds=len(running)-live,queue=list(jobs)))
  for d,x,r,s in by_action['ready']:
   if load(P/'ready'/d.name/'record.json').get('round')!=r.name:put(P/'ready'/d.name/'record.json',dict(id=d.name,area=x['area'],round=r.name,at=now(),mode='budget'))
  # Independent arithmetic checks cannot authorize work or replace a decision.
@@ -218,6 +228,8 @@ def cycle(pool,jobs):
   def permits(job,target=''):return h.allowed(log,job,ts,cap,target,family)
   def belongs(role,p):return backend(role,lanes.get(p.name))==family
   recent_log=[v for v in log if v['job'] in h.ASTRA and v.get('backend','codex')==family]
+  active=sum('lead/'+pid in jobs and backend('lead',lanes.get(pid))==family for pid in leads)
+  if family=='codex' and active>=2:continue
   if slot not in jobs and permits('jury'):
    for d,x,r,s in by_action['technical']+by_action['impact']:
     roles=['impact'] if s=='impact' else ['novelty','credibility']
@@ -236,12 +248,19 @@ def cycle(pool,jobs):
   methods=[(c,keys) for c,keys in wanted if trial.method_route(load(c/'case.json'))['backend']==family]
   mode=h.meter.pace(q,ts,cap)['state'] if family=='codex' else 'catch_up'
   recent=recent_log[-1] if recent_log else {}
-  active=any('lead/'+pid in jobs and backend('lead',lanes.get(pid))==family for pid in leads)
+  if family=='codex' and not decision_room(mode,active+int(slot in jobs),free):continue
   contested=bool(work or refill or methods)
   jury_pending=any(backend(t,lanes.get(d.name))==family and not m.result(r,t)
                    for d,x,r,s in by_action['technical']+by_action['impact']
                    for t in (['impact'] if s=='impact' else ['novelty','credibility']))
-  lead_turn=(candidate and not (family=='codex' and jury_pending)
+  # Advisory comparisons borrow a normal review slot, with no extra executor.
+  if (slot not in jobs and not methods and not jury_pending and not active and not refill
+      and not any(backend('intake',k)==family for k in queued_lanes if k in routespec.LANES) and permits('review')):
+   pair=direction.choose(pending,lanes,leads,policy,family,log,ts,cap)
+   if pair:
+    submit(slot,direction.compare,*pair)
+    continue
+  lead_turn=(candidate and not (family=='codex' and (jury_pending or (active and methods)))
              and not (recent.get('job')=='method' and ts-recent['time']<10)
              and leadership.turn(mode,slot in jobs or active,contested,recent.get('job')) and permits('lead'))
   if lead_turn:
@@ -253,15 +272,22 @@ def cycle(pool,jobs):
     due=[k for k in keys if since('method',c.parent.name[:10]+'/'+c.name+'/'+k)>120]
     if due:
      actions['method']=(trial.design_pair,c,due);break
-  pending_vote=pending_intake(family,policy)
+  pending_vote=pending_intake(family,policy,log,ts)
+  if work and recent.get('target','').startswith('intake/'):
+   target=','.join(d.name[:10]+'/'+orders.after(r) for d,x,r,s in work)
+   if since('review',target)>90:pending_vote=None
   if pending_vote and permits('review') and since('review','intake/'+pending_vote.name[:10])>90:
    actions['review']=(screen,pending_vote)
   elif work and permits('review'):
    target=','.join(d.name[:10]+'/'+orders.after(r) for d,x,r,s in work)
    if since('review',target)>90:actions['review']=(orders.review,work)
-  if refill and permits('design',supply.target(refill)):
+  if cap.get('field_study'):
+   field=field_study.choose(log,policy,family)
+   if field and permits('design','study/'+field):
+    actions['design']=(field_study.study,field,family)
+  elif refill and permits('design',supply.target(refill)):
    actions['design']=(h.strategy,refill,family)
-  elif any(backend('design',code)==family for code in routespec.LANES) and permits('design') and (len(list((H/'scouts').glob('*/done')))>=2 or since('scout')>180):
+  elif any(backend('design',code)==family and code not in queued_lanes for code in routespec.LANES) and permits('design') and (len(list((H/'scouts').glob('*/done')))>=2 or since('scout')>180):
    actions['design']=(h.strategy,None,family)
   if 'method' in actions:task='method'
   elif urgent and 'review' in actions:task='review'
@@ -285,6 +311,10 @@ def loop():
   fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
   if not h.active():raise SystemExit('Deployment missing or dispatch paused.')
   jobs={}
+  # Recover completed independent votes if shutdown preceded admission.
+  if any(load(p.parent/'result.json').get('application')=='SUPPORTED' and
+         not (P/'projects'/p.parent.name/'item.json').exists()
+         for p in (P/'intake').glob('*/await-review.json')):m.sync()
   with ThreadPoolExecutor(max(16,len(os.sched_getaffinity(0)))+8) as pool:
    while h.active():
     try:cycle(pool,jobs)

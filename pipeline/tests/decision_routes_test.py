@@ -186,16 +186,18 @@ class Screening(model_policy_test.Sandbox):
  meter=supply_test.Supply.meter
  def test_design_then_two_independent_votes(self):
   supply_test.Supply.setUp(self)
+  self.enterContext(patch.object(ops,'limits',return_value=dict(self.cap,field_study=1)))
   self.configure(design='flash',intake='kimi')
   put(ops.H/'quota.json',{})
   pool=Mock()
   with patch.object(ops.meter,'refresh',return_value={}):
    manager.cycle(pool,{})
-  args=next(x.args for x in pool.submit.call_args_list if x.args[0]==ops.strategy)
-  self.assertEqual(list(args[1]),['ml'])
+  import field_study
+  args=next(x.args for x in pool.submit.call_args_list if x.args[0]==field_study.study)
+  self.assertEqual(args[1],'traffic')
   self.assertEqual(args[2],'claude')
   item=dict(area='ml',problem='Synthetic meeting load comparison https://example.org/a',vote='SUPPORTED',feedback='application https://example.org/a')
-  with patch.object(ops,'ask',return_value=json.dumps(dict(ideas=[item],advice={}))) as ask:
+  with patch.object(ops,'ask',return_value=json.dumps(dict(question='why',note=item['feedback'],nomination=dict(problem=item['problem'],basis=item['feedback'])))) as ask:
    args[0](*args[1:])
    self.assertEqual(ask.call_args.args[2][-3:-1],['design','deepseek-public'])
   d=manager.pending_intake('claude',policy.read())

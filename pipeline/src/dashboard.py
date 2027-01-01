@@ -72,7 +72,32 @@ def bulletin(pid,n,v):
  if isinstance(b,dict):
   author='Claude Code' if obj(a/'model-route.json').get('backend')=='claude' else 'Codex'
   return card(pid,n,epoch(v['at']),author,b.get('title'),b.get('result'),b.get('limit'),b.get('kind'))
+def direction_cards():
+ cards={}
+ for path in sorted((H/'reviews').glob('[0-9]*/accepted.json')):
+  a=obj(path)
+  for pid,v in a.get('directions',{}).items():
+   if not ID.fullmatch(pid) or pid[:10] not in a.get('projects',[]):continue
+   row=cards.setdefault(pid,{})
+   thesis=v.get('thesis')
+   if thesis and not row.get('thesis'):
+    row['thesis']=' · '.join(clean(thesis.get(k),180) for k in ('beneficiary','difficulty','observation','contribution','rival','evidence','falsifier'))
+   if v.get('reason'):row['change']=clean(v.get('stance'),14)+' · '+clean(v['reason'],400)
+   if v.get('seen'):
+    row['reply']=clean(v.get('reply'),14)+' · '+clean(v.get('effect'),360) if v.get('effect') else '未记录回应'
+    row['seen']=v['seen']
+ for path in sorted((H/'directions').glob('[0-9]*/accepted.json')):
+  v=obj(path)
+  if v.get('id')!=path.parent.name:continue
+  for pid,x in v.get('items',{}).items():
+   if not ID.fullmatch(pid):continue
+   row=cards.setdefault(pid,{})
+   row['opinion']=' · '.join(clean(x.get(k),320) for k in ('claim','challenge','test'))
+   row['comparison']=clean(v.get('comparison'),420)
+   if row.get('seen')!=v['id']:row['reply']='尚无对应决策记录'
+ return cards
 def data():
+ directions=direction_cards()
  w=obj(H/'workflow.json');s=obj(H/'status.json');res=s.get('resources',{});q=s.get('quota',{})
  if not w.get('projects_by_id') or not s.get('at'):raise ValueError('scheduler data unavailable')
  now=int(time.time());cfg=priorities.plan();trans=transitions(H/'transitions.jsonl')
@@ -131,10 +156,16 @@ def data():
     phases=[v for j,v in enumerate(changes) if j==len(changes)-1 or changes[j+1][0]>now-86400],
     progress=progress,report=clean(text(r/'response.txt'),1200) if sealed else '',
     gates=[clean(obj(r/k/'result.json').get('decision'),22) for k in ('novelty','credibility','impact')])
+  # Show only controller-accepted records, never draft model output.
+  payload['direction']=directions.get(pid,{})
   projects.append(payload)
  a=obj(H/'accelerators.json')
- return dict(now=now,at=epoch(w['at']),statusAt=epoch(s['at']),paused=(H/'PAUSE_RESEARCH').exists(),issues=len(w['issues']),
-  quota={k:q.get(k) for k in ('remaining','asof','reset','state')},flash=s.get('active_flash'),sub=s.get('subtasks_active'),
+ stats=s.get('direction',{})
+ return dict(direction={k:stats[k] for k in ('pending_intake','comparisons','seen','opinions','anchored','projects') if type(stats.get(k))==int},now=now,at=epoch(w['at']),statusAt=epoch(s['at']),paused=(H/'PAUSE_RESEARCH').exists(),issues=len(w['issues']),
+  quota={k:q.get(k) for k in ('remaining','asof','reset','state','planned_pct','advance_pp')},flash=s.get('active_flash'),sub=s.get('subtasks_active'),
+  studies=[dict(title=clean(v.get('title'),60),question=clean(v.get('question'),500),at=epoch(v.get('at')))
+           for v in s.get('studies',[]) if isinstance(v,dict)],
+  cpuWaiting=len(res.get('cpu_waiting',[])),
   resources={k:res.get(k) for k in ('cores','load','storage_pct','storage_slow','ram_free','launch_budget')},
   reasons=[{'memory':'内存余量不足或存在内存压力，暂缓新实验','cpu':'CPU 负载或等待过高','io':'磁盘读写压力过高','disk':'可用磁盘低于保留空间','growth':'24 小时存储增量已达上限'}.get(v,clean(str(v),100)) for v in res.get('reasons',[])],npu={k:a.get(k) for k in ('at','idle','leased','detected')},
   projects=projects,news=sorted(filter(None,news),key=lambda x:-x['t'])[:180])

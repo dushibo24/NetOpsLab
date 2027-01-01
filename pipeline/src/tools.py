@@ -17,6 +17,37 @@ def resource(name,args):
     return slot('compute')
 
 @contextmanager
+def admission(r,name,args,home):
+    # Queue only the original, not-yet-started CPU invocation. Never repeat
+    # a command, fetch, GPU attempt, trial arm or timed comparison.
+    order=load(r/'assignment.json') if name=='run' and not args.get('gpu') and r.parent.parent==P/'projects' else {}
+    main=(order.get('decision')=='RUN' and order.get('project')==r.parent.name
+          and not order.get('trial') and not order.get('kit')
+          and load(r/'admission.json').get('mode')=='execution')
+    if not main:
+        with resource(name,args) as ok:yield ok
+        return
+    quick=isinstance(args.get('seconds'),int) and 1<=args['seconds']<=30
+    waiting=r/'cpu-wait.json'
+    queued=False
+    try:
+        while not gate.take_compute(quick):
+            if not queued:
+                put(waiting,dict(since=now(),quick=quick))
+                queued=True
+            time.sleep(5)
+            verify(r)
+            if (P/'scheduler/PAUSE_RESEARCH').exists() or load(r/'assignment.json')!=order:
+                yield False
+                return
+            if gate.tool_block(home,name,args):
+                yield False
+                return
+    finally:
+        if queued:waiting.unlink(missing_ok=True)
+    yield True
+
+@contextmanager
 def slot(group="compute",attempts=90):
     if group in ('quick','compute'):
         for _ in range(attempts):
@@ -119,7 +150,7 @@ def setup(r):
             reason=gate.tool_block(Path(x['base']),name,args)
             if reason:return 'DEFERRED: '+reason+'; preserve evidence and report the storage constraint. Do not retry in a loop.'
         monitor=gate.track_writes(Path(x['base'])) if r.is_relative_to(P) else nullcontext()
-        with resource(name,args) as ok,monitor:
+        with admission(r,name,args,Path(x['base'])) as ok,monitor:
             if not ok:return 'DEFERRED: shared resource pressure. Checkpoint and retry later.'
             verify(r)
             if name=='fetch' and model_study:ml_space.check_fetch(B,x['base'])

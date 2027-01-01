@@ -65,6 +65,46 @@ class Budget(unittest.TestCase):
    q=h.meter.refresh(h.H,False)
   self.assertEqual(q['initial'],1)
   self.assertTrue(h.reserve('jury','new'))
+ def test_early_budget_repaid_without_another_reset(self):
+  t=time.time()
+  cap=dict(h.limits(),astra_target_percent=99,astra_frontload_pp=12)
+  def at(day,used,**kw):
+   q=dict(at=t,initial=0,used=used,start=t-day*86400,reset=t+(7-day)*86400,blocked=False)
+   return h.meter.pace(dict(q,**kw),t,cap)
+  self.assertEqual(at(0,0)['planned_pct'],0)
+  self.assertEqual(at(2,28)['advance_pp'],12)
+  self.assertEqual(at(2,28)['state'],'catch_up')
+  self.assertEqual(at(2,41)['state'],'jury_only')
+  self.assertEqual(at(2,41,blocked=True)['state'],'hold')
+  self.assertEqual(at(2,2,at=t-400)['state'],'unknown')
+  self.assertEqual(at(6.999,99)['state'],'hold')
+  curve=[at(i/24,0)['planned_pct'] for i in range(168)]
+  self.assertEqual(sorted(curve),curve)
+  self.assertLess(curve[-1],99)
+  self.assertLess(at(6.999,98)['advance_pp'],.01)
+  self.meter(start=t-2*86400,reset=t+5*86400,initial=0,used=31)
+  self.assertTrue(h.allowed([],'lead',t+1,cap))
+  self.assertFalse(h.allowed([],'lead',t+1,dict(cap,astra_frontload_pp=0)))
+  self.assertFalse(h.allowed([{'job':'lead','time':t+.5}],'method',t+1,cap))
+  h.STOP.touch()
+  self.assertFalse(h.reserve('lead','paused'))
+ def test_expiry_jitter_is_not_a_reset(self):
+  t=time.time()
+  self.meter(start=t-9000,initial=1,used=3,reset=t+560000)
+  with patch.object(h.meter.subprocess,'run') as run:
+   for delta in (1,-1,0):
+    run.return_value.stdout=json.dumps(dict(at=t,used=4,reset=t+560000+delta,blocked=False))
+    q=h.meter.refresh(h.H,False,force=True)
+    self.assertEqual((q['initial'],q['start'],q['used']),(1,t-9000,4))
+   run.return_value.stdout=json.dumps(dict(at=t,used=0,reset=t+604800,blocked=False))
+   q=h.meter.refresh(h.H,False,force=True)
+   self.assertEqual((q['initial'],q['start']),(0,t))
+ def test_extra_decision_needs_capacity(self):
+  for mode in ('normal','catch_up'):
+   self.assertTrue(b.decision_room(mode,0,False))
+   self.assertFalse(b.decision_room(mode,1,False))
+   self.assertEqual(b.decision_room(mode,1,True),mode=='catch_up')
+   self.assertFalse(b.decision_room(mode,2,True))
  def test_error(self):
   with patch.object(h.meter.subprocess,'run',side_effect=TimeoutError):
    q=h.meter.refresh(h.H,False)

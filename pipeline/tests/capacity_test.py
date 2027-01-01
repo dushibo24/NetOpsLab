@@ -48,3 +48,30 @@ class Seats(unittest.TestCase):
   with patch.object(tools.gate,'take_compute',return_value=False),patch.object(tools.time,'sleep'):
    with tools.resource('run',dict(gpu=True)) as ok:self.assertTrue(ok)
    with tools.slot(attempts=1) as ok:self.assertFalse(ok)
+ def test_wait_before_execution_only(self):
+  self.enterContext(patch.object(tools,'P',self.p))
+  h.H.mkdir(exist_ok=True)
+  self.enterContext(patch.object(h,'STOP',h.H/'PAUSE_RESEARCH'))
+  r=self.p/'projects'/('f'*64)/'00001'
+  order=dict(project=r.parent.name,decision='RUN',task='original')
+  put(r/'admission.json',dict(mode='execution'))
+  self.enterContext(patch.object(tools,'verify'))
+  self.enterContext(patch.object(tools.gate,'tool_block',return_value=''))
+  wait=r/'cpu-wait.json'
+  for stop in ('resume','pause','changed','expired'):
+   put(r/'assignment.json',order)
+   def interrupt(_):
+    self.assertTrue(wait.exists())
+    if stop=='pause':h.STOP.touch()
+    if stop=='changed':put(r/'assignment.json',dict(order,task='new'))
+    if stop=='expired':raise ValueError('inactive')
+   with patch.object(tools.time,'sleep',side_effect=interrupt),patch.object(tools.gate,'take_compute',side_effect=[False,True]) as gate:
+    try:
+     with tools.admission(r,'run',dict(seconds=10),self.p) as ok:
+      self.assertEqual(ok,stop=='resume')
+     self.assertNotEqual(stop,'expired')
+    except ValueError:
+     self.assertEqual(stop,'expired')
+    self.assertFalse(wait.exists())
+    self.assertEqual(gate.call_count,2 if stop=='resume' else 1)
+   h.STOP.unlink(missing_ok=True)

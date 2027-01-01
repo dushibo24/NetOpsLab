@@ -13,22 +13,22 @@
 <text font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" text-anchor="end" x="1546" y="114" font-weight="400" font-size="22" fill="#546983"><!--CLOCK--></text>
 <!--LANES-->
 <g transform="translate(0 222)">
-<rect x="50" y="196" width="290" height="147" fill="#E0F7F1" rx="17" stroke="#98DACC" stroke-width="2"/>
-<text font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" text-anchor="start" x="74" y="239" font-weight="700" font-size="27" fill="#006A5A">跨领域文献与实证</text>
-<text font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" text-anchor="start" x="74" y="278" font-weight="400" font-size="22" fill="#192E48">检索文献与实现</text>
-<text font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" text-anchor="start" x="74" y="312" font-weight="400" font-size="22" fill="#192E48">保留原文和来源</text>
+<rect x="50" y="196" width="290" height="147" fill="#EAF1FF" rx="17" stroke="#ADCAF7" stroke-width="2"/>
+<text font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" text-anchor="start" x="74" y="239" font-weight="700" font-size="27" fill="#2155AB">长期跟踪问题</text>
+<text font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" text-anchor="start" x="74" y="278" font-weight="400" font-size="22" fill="#192E48">核对原文与反例</text>
+<text font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" text-anchor="start" x="74" y="312" font-weight="400" font-size="22" fill="#192E48">跨线读笔记与封存结果</text>
 <rect x="400" y="196" width="300" height="147" fill="#EAF1FF" rx="17" stroke="#ADCAF7" stroke-width="2"/>
-<text font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" text-anchor="start" x="424" y="239" font-weight="700" font-size="27" fill="#2155AB">选题与应用初审</text>
-<text font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" text-anchor="start" x="424" y="278" font-weight="400" font-size="22" fill="#192E48">明确使用者与后果</text>
-<text font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" text-anchor="start" x="424" y="312" font-weight="400" font-size="22" fill="#192E48">评估理想收益</text>
+<text font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" text-anchor="start" x="424" y="239" font-weight="700" font-size="27" fill="#2155AB">独立应用初审</text>
+<text font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" text-anchor="start" x="424" y="278" font-weight="400" font-size="22" fill="#192E48">仅新提名，独立核对原文</text>
+<text font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" text-anchor="start" x="424" y="312" font-weight="400" font-size="22" fill="#192E48">核验理想收益或认识变化</text>
 <rect x="760" y="196" width="350" height="147" fill="#EAF1FF" rx="17" stroke="#ADCAF7" stroke-width="2"/>
 <text font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" text-anchor="start" x="784" y="239" font-weight="700" font-size="27" fill="#2155AB">主线研究决策</text>
-<text font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" text-anchor="start" x="784" y="278" font-weight="400" font-size="22" fill="#192E48">专项单独决策，探索批量复审</text>
-<text font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" text-anchor="start" x="784" y="312" font-weight="400" font-size="22" fill="#192E48">原生续接或载入项目记录</text>
+<text font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" text-anchor="start" x="784" y="278" font-weight="400" font-size="22" fill="#192E48">专项单独决策，核对初审理由</text>
+<text font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" text-anchor="start" x="784" y="312" font-weight="400" font-size="22" fill="#192E48">关键节点比较，批量复审</text>
 <rect x="1220" y="196" width="330" height="147" fill="#EDF1F7" rx="17" stroke="#C9D3E1" stroke-width="2"/>
 <text font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" text-anchor="start" x="1244" y="239" font-weight="700" font-size="27" fill="#394D68">HOLD  暂停留档</text>
 <text font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" text-anchor="start" x="1244" y="278" font-weight="400" font-size="22" fill="#192E48">记录理由和重启条件</text>
-<text font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" text-anchor="start" x="1244" y="312" font-weight="400" font-size="22" fill="#192E48">新建议去重后交回复审</text>
+<text font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" text-anchor="start" x="1244" y="312" font-weight="400" font-size="22" fill="#192E48">有新证据再复审</text>
 <path d="M340 268 H389" fill="none" stroke="#688198" stroke-width="3.4" stroke-linejoin="round" />
 <path d="M-14 -7 L0 0 L-14 7Z" fill="#688198" transform="translate(398 268) rotate(0)"/>
 <path d="M700 268 H749" fill="none" stroke="#688198" stroke-width="3.4" stroke-linejoin="round" />
@@ -57,7 +57,7 @@
 <text font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" text-anchor="start" x="273" y="635" font-weight="400" font-size="21" fill="#192E48">只交算法文件，控制器统一复算</text>
 <rect x="1068" y="436" width="482" height="222" fill="#E0F7F1" rx="17" stroke="#98DACC" stroke-width="2"/>
 <text font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" text-anchor="start" x="1092" y="479" font-weight="700" font-size="27" fill="#006A5A">主线实验与并行子任务</text>
-<text font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" text-anchor="start" x="1092" y="518" font-weight="400" font-size="22" fill="#192E48">分线隔离工作区 · 授权执行与评测</text>
+<text font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" text-anchor="start" x="1092" y="518" font-weight="400" font-size="22" fill="#192E48">隔离执行 · 普通 CPU 忙时原地等候</text>
 <text font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" text-anchor="start" x="1092" y="552" font-weight="400" font-size="22" fill="#192E48">GPU 与昇腾设备按卡调度</text>
 <text font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" text-anchor="start" x="1092" y="586" font-weight="400" font-size="22" fill="#192E48">昇腾输入缓存共享上限 50 GiB</text>
 <text font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" text-anchor="start" x="1092" y="620" font-weight="400" font-size="22" fill="#192E48">回执与方案调整交还负责人</text>
@@ -107,6 +107,6 @@
 <text font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" text-anchor="start" x="334" y="1137" font-weight="700" font-size="23" fill="#FFFFFF">进程守护</text>
 <text font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" text-anchor="start" x="334" y="1175" font-weight="400" font-size="20" fill="#C3D9F2">失联重启 · 主动停机优先</text>
 <text font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" text-anchor="start" x="727" y="1137" font-weight="700" font-size="23" fill="#FFFFFF">唯一调度器</text>
-<text font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" text-anchor="start" x="727" y="1175" font-weight="400" font-size="20" fill="#C3D9F2">五线决策不限时 · 工具仍受限</text>
+<text font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" text-anchor="start" x="727" y="1175" font-weight="400" font-size="20" fill="#C3D9F2">决策不限时 · 周额度前置与回收</text>
 <text font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" text-anchor="start" x="1156" y="1137" font-weight="700" font-size="23" fill="#FFFFFF">持久化记录与只读看板</text>
 <text font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" text-anchor="start" x="1156" y="1175" font-weight="400" font-size="20" fill="#C3D9F2">私有套接字 · 回环端口 8765 鉴权</text></g></svg>

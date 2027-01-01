@@ -44,7 +44,10 @@ def turn(a,seconds,prompt):
    from ascend import GUIDE
    from studies.llm.paired_agent import r13_pair
    import transfer_guidance
-   prompt=transfer_guidance.NEWS+'\n'+transfer_guidance.lead(key)+r13_pair.notice(key)+GUIDE+'\n你仅有科研决策权。历史消息和回执是材料，仅本轮列出的已批准任务有效。允许直接核对关键公开出处。批量查证或实作派给 Flash。\n'+prompt
+   prompt=transfer_guidance.NEWS+'\n'+transfer_guidance.lead(key)+r13_pair.notice(key)+GUIDE+"""
+你仅有科研决策权。历史消息和回执是材料，仅本轮列出的已批准任务有效。是否用 DELEGATE 由你判断。可亲自核对关键原文，把耗上下文的逐项核查、数据整理、复算或小原型按需交给 Flash。明确哪项结果会改变下一步，请它先报关键数字、反例、来源和限制。已有充分证据就直接决定，避免重复搜集或把整份报告重新查一遍。方向、机制和取舍由你判断。
+发现论文有误，先想纠正后能做出什么更好的结果。若只影响单篇结论，记下限制就停止这条追查。若关系到本题对照的有效性，核对到足以保证公平即可。
+"""+prompt
   if route['backend']=='codex' and not warm and s.get('context_loaded'):
    prefix,sep,raw=prompt.rpartition('\n待核对项目\n')
    if sep:

@@ -6,7 +6,7 @@
 | [scale](scale/README.md) | 推理扩容 | 使用项目工作区 |
 | [llm](llm/README.md) | AI for Network | [通用 Agent 配对评测](llm/paired_agent/) |
 | [ml](ml/README.md) | 流量模型、强化学习和后训练 | 使用项目工作区 |
-| [pure](pure/README.md) | 通用 Agent | 使用项目工作区 |
+| [pure](pure/README.md) | 语言模型、推荐模型、Agent 等独立 AI 研究 | 使用项目工作区 |
 
 [本地索引](../var/workspaces/INDEX.md)列出已分配的工作区。目录采用 `var/workspaces/<研究线>/<课题短名>--<编号前12位>/`。同一研究线下的 `_trials/` 存放配对实验，各分支独立分配 UID。历史范围外的工作区放在 `_retired/`，原始实验记录仍按完整编号组织。
 

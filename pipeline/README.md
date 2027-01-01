@@ -8,6 +8,8 @@
 
 ```sh
 ./pipeline/control status
+./pipeline/control directions
+./pipeline/control studies
 ./pipeline/control projects
 ./pipeline/control projects --lane ml --all
 ./pipeline/control models show llm
@@ -36,10 +38,22 @@
 
 ## 任务流
 
-1. 方向代码为 gateway、scale、llm、ml、pure。收集文献后进行选题和应用价值判断。引入独立初审时要等初审结果才能立项。技术难度不作初审否决理由。
+1. 方向代码为 gateway、scale、llm、ml、pure。[长期研究试验](docs/field_study.md)让六个研究兴趣分别追踪证据，可以长期不立题。只在确有独立问题时提名。调度器提出的新题一律等待独立初审。设计者的支持意见仅算提名。技术难度不作初审否决理由。
 2. 主项目负责人按项目独立决策。Codex 续接原生会话，Claude Code 每轮载入已核验的项目历史。其他项目按同模型分批决策。可以派发文献和计算子任务。只有绑定项目与前轮的 RUN 允许执行，HOLD 记录解除条件。FORK 固定输入、评测规则和双方模型，控制器复算。
 3. 执行员使用隔离工具，记录模型回执、资源与证据。CPU、内存、I/O 和存储增量共同限制新任务。加速器另按授权和租约调度。正式实验的固定基线独立核验。提交后创新和可信度均通过才能做价值复审，最终交给人工。
 4. 每次变动核对架构与实际职责，运行 `./pipeline/control diagram`、`test`、`check`、`status`。静态图在 [var/state/architecture.svg](../var/state/architecture.svg)，[实时图](../var/state/scheduler/architecture-live.svg) 随调度周期更新。项目状态按持久记录恢复，原始凭据与会话不进入源码。
+
+## 执行等待与决策额度
+
+已授权的普通主线 CPU run 遇到算力压力时，在原调用内等候，继续核验轮次租约、工单、暂停标记、磁盘及资源。等待期间未执行命令，不生成新轮次。暂停、授权失效或存储保护触发时退出等待，绝不自动重放已经启动的命令。分支、冻结评测包、下载、GPU 和其他专用工具保持原规则。status 的 resources.cpu_waiting 单列等候中的项目，已计入运行数。看板显示等待数和 Codex 周额度计划，见[模型与节奏](docs/models.md)。
+
+## 纯 AI 选题
+
+`pure` 可研究语言模型、推荐模型、Agent 等，见[课题范围与对照](../studies/pure/README.md)。按研究目标划线。沿用持久化范围标识 `postagent-v1` 和历史存储字段 `area=llm`，模型路由及初审依据 scope 区分。已有项目、暂停条件、模型配置和工作区保持原绑定。长期研究和可选提名都按扩展后的范围检索，旧题不能通过换标签改变原任务。
+
+## 方向复核试验
+
+用 `./pipeline/control directions` 查看当前统计、最近的独立比较和负责人回应。私有看板的项目台账显示首次主张、最近转向、独立意见和回应。查看具体机制和试验判断方法请读[方向复核](docs/directions.md)。
 
 ## 私有看板
 

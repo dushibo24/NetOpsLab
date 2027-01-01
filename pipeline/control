@@ -35,6 +35,8 @@ case "$action" in
     check) run_source workflow ;;
     leads) run_source lead_report ;;
     lessons) run_source judgment ;;
+    directions) run_source direction ;;
+    studies) run_source field_study ;;
     accelerators) run_source ascend ;;
     timing) run_source timing "$@" ;;
     dashboard)
@@ -79,5 +81,5 @@ case "$action" in
         done
         /usr/bin/python3 -B "$src/ascend.py" summary
         tail -6 "$queue/manager.log" 2>/dev/null || true ;;
-    *) echo 'Use status, projects, models, audit, test, check, diagram, dashboard, leads, lessons, timing, accelerators, start or stop.' >&2; exit 2 ;;
+    *) echo 'Use status, projects, models, audit, test, check, diagram, dashboard, leads, lessons, directions, studies, timing, accelerators, start or stop.' >&2; exit 2 ;;
 esac

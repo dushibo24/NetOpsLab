@@ -1,7 +1,11 @@
 {
   "astra_target_percent": 99,
+  "astra_frontload_pp": 12,
   "astra_seconds": 420,
+  "direction_every": 8,
+  "direction_rounds": 4,
   "method_share": 55,
+  "field_study": 1,
   "design_share": 25,
   "review_share": 10,
   "jury_share": 10,

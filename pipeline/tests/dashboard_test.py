@@ -48,6 +48,17 @@ class Observer(unittest.TestCase):
   raw=dash.encode(dict(note=dash.clean(data)))
   for token in (b'<',b'folder',b'sk-',b'10.0.0.1'):self.assertNotIn(token,raw)
   self.assertIn('</script>',json.loads(raw)['note'])
+ def test_field_questions(self):
+  self.seed()
+  self.save(self.root/'scheduler'/'status.json',dict(at=self.t,studies=[
+   dict(field='distributed',title='分布式',question='选择是否改变？ /root/private secret https://example.com',at=self.t,note='private draft'),
+   dict(field='language',title='语言模型',question='',at=None)]))
+  notes=dash.data()['studies']
+  self.assertEqual(len(notes),2)
+  self.assertIn('选择是否改变',notes[0]['question'])
+  self.assertNotIn('private',str(notes))
+  self.assertNotIn('https://',str(notes))
+  self.assertFalse(notes[1]['at'])
  def test_partial_transition(self):
   self.seed()
   (self.root/'scheduler'/'transitions.jsonl').write_text(json.dumps(dict(project=self.pid,after='00001',at=self.t-8,action='running'))+'\n{"at"')
